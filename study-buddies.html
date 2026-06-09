@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Buddies 🌿</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFF9F0; --surface:#FFFDF8;
+  --green:#7BC67E; --green-light:#B8E4BA; --green-dark:#4CAF50;
+  --pink:#F2A7C3; --purple:#C3A6E0;
+  --text:#3D2B1F; --text-soft:#7A6055;
+  --desk-top:#C8903A; --desk-side:#A06828; --desk-leg:#8A5620;
+  --wall-top:#D4EED4; --wall-bot:#BFE0C0;
+  --floor:#C4904A;
+  --shadow:0 4px 20px rgba(61,43,31,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* ── TABS ── */
+.tab-nav{display:flex;justify-content:center;gap:6px;padding:13px 16px 0;background:var(--surface);border-bottom:2px solid #EAE0D0;}
+.tab-btn{font-family:'Nunito',sans-serif;font-size:.85rem;font-weight:800;border:2px solid transparent;border-bottom:none;border-radius:12px 12px 0 0;padding:9px 22px;cursor:pointer;background:#EEE5D8;color:var(--text-soft);transition:all .18s;}
+.tab-btn.active{background:var(--surface);color:var(--green-dark);border-color:#EAE0D0;border-bottom-color:var(--surface);margin-bottom:-2px;}
+.tab-btn:hover:not(.active){background:#E5D9CA;color:var(--text);}
+.page{display:none;animation:fadeIn .22s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── HEADER ── */
+header{text-align:center;padding:20px 20px 7px;background:var(--surface);}
+header h1{font-family:'Baloo 2',cursive;font-size:clamp(1.4rem,4vw,2rem);font-weight:800;letter-spacing:-.5px;}
+header h1 span{color:var(--green-dark);}
+
+/* ── BUTTONS ── */
+.btn{font-family:'Nunito',sans-serif;font-size:.8rem;font-weight:800;border:none;border-radius:50px;padding:7px 16px;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:5px;}
+.btn:active{transform:scale(.95);}
+.btn-green{background:var(--green-dark);color:#fff;}.btn-green:hover{background:#43A047;}
+.btn-red{background:#EF5350;color:#fff;}.btn-red:hover{background:#E53935;}
+.btn-ghost{background:#EEE5D8;color:var(--text);}.btn-ghost:hover{background:#DDD0BE;}
+.btn-notify{background:var(--purple);color:#fff;}.btn-notify:hover{background:#b090d0;}
+
+/* ── CONTROLS BAR ── */
+.controls-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:9px 14px;background:var(--surface);border-bottom:2px dashed #E5D8C8;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.05);}
+.ctrl-group{display:flex;align-items:center;gap:5px;background:var(--bg);border-radius:50px;padding:5px 12px;border:1.5px solid #E5D8C8;}
+.ctrl-group label{font-size:.7rem;font-weight:700;color:var(--text-soft);white-space:nowrap;}
+.ctrl-group input[type=number]{border:none;background:transparent;font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:700;color:var(--text);outline:none;width:42px;}
+
+/* ── MUSIC BAR ── */
+.music-bar{padding:8px 14px;background:linear-gradient(90deg,#e8f5e9,#f3e5f5);border-bottom:1px solid #ddd;display:flex;flex-direction:column;gap:7px;align-items:center;}
+.music-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:center;}
+.music-label{font-size:.8rem;font-weight:700;color:var(--text-soft);}
+.yt-input-row{display:flex;align-items:center;gap:5px;width:100%;max-width:560px;flex-wrap:wrap;justify-content:center;}
+.yt-url-input{flex:1;min-width:160px;max-width:280px;border:1.5px solid #ccc;border-radius:50px;padding:5px 13px;font-family:'Nunito',sans-serif;font-size:.76rem;font-weight:600;outline:none;color:var(--text);background:white;}
+.yt-url-input:focus{border-color:var(--green-dark);}
+.yt-url-input::placeholder{color:#bbb;font-weight:400;}
+.yt-name-input{width:100px;border:1.5px solid #ccc;border-radius:50px;padding:5px 11px;font-family:'Nunito',sans-serif;font-size:.76rem;outline:none;color:var(--text);background:white;}
+.yt-name-input:focus{border-color:var(--green-dark);}
+.btn-sm{font-family:'Nunito',sans-serif;font-size:.74rem;font-weight:800;border:none;border-radius:50px;padding:5px 12px;cursor:pointer;transition:all .14s;}
+.btn-add{background:var(--green-dark);color:#fff;}.btn-add:hover{background:#43A047;}
+.playlist-row{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:620px;}
+.pl-chip{display:flex;align-items:center;gap:3px;background:white;border:1.5px solid #ddd;border-radius:50px;padding:3px 9px 3px 11px;font-size:.7rem;font-weight:700;cursor:pointer;transition:all .14s;color:var(--text);max-width:150px;}
+.pl-chip:hover{border-color:var(--green-dark);background:#f0faf0;}
+.pl-chip.active{background:var(--green-light);border-color:var(--green-dark);color:#1B5E20;}
+.pl-chip-del{background:none;border:none;cursor:pointer;color:#bbb;font-size:.8rem;line-height:1;padding:0 1px;transition:color .14s;}
+.pl-chip-del:hover{color:#E53935;}
+.pl-chip-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:88px;}
+.music-controls-row{display:flex;align-items:center;gap:6px;}
+.music-btn{background:none;border:1.5px solid var(--green-dark);border-radius:50%;width:27px;height:27px;cursor:pointer;font-size:.82rem;display:flex;align-items:center;justify-content:center;transition:all .14s;color:var(--green-dark);}
+.music-btn:hover{transform:scale(1.12);background:var(--green-light);}
+.now-playing{font-size:.74rem;color:var(--text-soft);font-style:italic;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.audio-dots{display:flex;gap:3px;align-items:flex-end;height:14px;}
+.audio-dots span{width:3px;border-radius:2px;background:var(--green-dark);animation:audioPulse .8s ease-in-out infinite;}
+.audio-dots span:nth-child(2){animation-delay:.15s;}
+.audio-dots span:nth-child(3){animation-delay:.3s;}
+.audio-dots.paused span{animation:none;height:3px!important;}
+@keyframes audioPulse{0%,100%{height:3px}50%{height:12px}}
+
+/* ── YT mini player — MUST be visible for Chrome to allow audio ── */
+#ytWrap{
+  position:fixed;bottom:14px;right:14px;z-index:500;
+  border-radius:10px;overflow:hidden;
+  box-shadow:0 4px 16px rgba(0,0,0,.35);
+  display:none;
+  flex-direction:column;
+  width:220px;
+}
+#ytWrap.on{display:flex;}
+#ytWrap iframe{width:220px;height:124px;display:block;border:none;}
+.yt-mini-bar{
+  background:#111;color:#fff;font-size:.68rem;font-weight:700;
+  padding:4px 10px;display:flex;align-items:center;gap:5px;
+}
+.yt-mini-close{margin-left:auto;background:none;border:none;color:#aaa;cursor:pointer;font-size:.9rem;line-height:1;padding:0;}
+.yt-mini-close:hover{color:#fff;}
+
+/* ══════════════════════════════
+   PICK PAGE
+══════════════════════════════ */
+.pick-page{max-width:1100px;margin:0 auto;padding:20px 14px 55px;}
+.section-title{font-family:'Baloo 2',cursive;font-size:1rem;font-weight:800;margin-bottom:11px;color:var(--text);}
+.section-title span{color:var(--green-dark);}
+.step-badge{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:50%;background:var(--green-dark);color:#fff;font-size:.66rem;font-weight:900;margin-right:6px;}
+
+.pick-buddies-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:24px;}
+.pick-buddy-card{background:var(--surface);border-radius:14px;padding:11px 6px;text-align:center;border:2px solid #E5D8C8;cursor:pointer;transition:all .17s;user-select:none;position:relative;}
+.pick-buddy-card:hover{border-color:var(--green);transform:translateY(-3px);box-shadow:0 5px 16px rgba(76,175,80,.17);}
+.pick-buddy-card.selected{border-color:var(--green-dark);background:var(--green-light);}
+.pick-emoji{font-size:1.9rem;display:block;}
+.pick-name{font-size:.66rem;font-weight:800;margin-top:4px;}
+.pick-check{position:absolute;top:5px;right:7px;font-size:.78rem;}
+
+.config-section{margin-bottom:24px;}
+.config-empty{background:var(--surface);border:1.5px dashed #ddd;border-radius:14px;padding:24px;text-align:center;color:var(--text-soft);font-size:.82rem;font-style:italic;}
+.config-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:11px;}
+@media(max-width:500px){.config-grid{grid-template-columns:1fr 1fr;gap:8px;}}
+
+.cfg-card{background:var(--surface);border-radius:15px;border:2px solid #E5D8C8;padding:13px 11px 11px;display:flex;flex-direction:column;gap:10px;transition:border-color .2s;}
+.cfg-card:hover{border-color:var(--green);}
+.cfg-card-header{display:flex;align-items:center;gap:8px;}
+.cfg-emoji{font-size:1.8rem;line-height:1;}
+.cfg-name{font-family:'Baloo 2',cursive;font-size:.88rem;font-weight:800;}
+.cfg-name-sub{font-size:.6rem;color:var(--text-soft);}
+.cfg-time-row{display:flex;gap:7px;}
+.cfg-time-field{flex:1;display:flex;flex-direction:column;gap:3px;}
+.cfg-time-label{font-size:.57rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--text-soft);}
+.cfg-time-wrap{display:flex;align-items:center;gap:3px;background:var(--bg);border:1.5px solid #E0D5C5;border-radius:9px;padding:4px 7px;}
+.cfg-time-wrap:focus-within{border-color:var(--green-dark);}
+.cfg-time-input{border:none;background:transparent;font-family:'Nunito',sans-serif;font-size:.78rem;font-weight:800;color:var(--text);width:32px;text-align:center;outline:none;}
+.cfg-time-unit{font-size:.57rem;font-weight:700;color:var(--text-soft);}
+.cfg-divider{border:none;border-top:1px dashed #E5D8C8;}
+.cfg-desk-section{display:flex;flex-direction:column;gap:5px;}
+.cfg-desk-row{display:flex;flex-direction:column;gap:3px;}
+.cfg-desk-label{font-size:.57rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--text-soft);}
+.cfg-chips{display:flex;flex-wrap:wrap;gap:3px;}
+.cfg-chip{background:var(--bg);border:1.5px solid #E0D5C5;border-radius:50px;padding:3px 8px;font-size:.66rem;font-weight:700;cursor:pointer;transition:all .13s;display:flex;align-items:center;gap:2px;white-space:nowrap;}
+.cfg-chip:hover{border-color:var(--green-dark);background:#f0faf0;}
+.cfg-chip.on{background:var(--green-light);border-color:var(--green-dark);color:#1B5E20;}
+
+.preview-scene{
+  background:linear-gradient(180deg,#C8E6C9 0%,#DCEDC8 45%,var(--desk-top) 45%,#B87C30 100%);
+  border-radius:17px;padding:16px 13px 11px;border:2px solid var(--desk-leg);min-height:110px;
+  display:flex;flex-direction:column;align-items:center;gap:9px;margin-bottom:20px;
+}
+.preview-buddies{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;width:100%;}
+.preview-buddy{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.preview-emoji{font-size:clamp(1.6rem,3.2vw,2.3rem);line-height:1;animation:study-bob 2.4s ease-in-out infinite;}
+.preview-bname{font-size:.58rem;font-weight:800;}
+.preview-accs{font-size:.78rem;letter-spacing:2px;}
+.preview-time-badge{font-size:.5rem;font-weight:800;background:rgba(255,255,255,.85);border-radius:20px;padding:2px 6px;color:var(--green-dark);border:1px solid rgba(76,175,80,.2);white-space:nowrap;}
+.preview-empty{color:var(--text-soft);font-size:.8rem;font-style:italic;padding:16px 0;}
+
+.go-btn-wrap{text-align:center;padding-bottom:6px;}
+.go-btn{font-family:'Baloo 2',cursive;font-size:1rem;font-weight:800;background:var(--green-dark);color:#fff;border:none;border-radius:50px;padding:12px 38px;cursor:pointer;transition:all .2s;box-shadow:0 4px 14px rgba(76,175,80,.3);}
+.go-btn:hover{background:#43A047;transform:translateY(-2px);}
+.go-btn:active{transform:scale(.97);}
+
+/* ══════════════════════════════
+   STUDY ROOM — NEW LAYOUT
+   Uses a normal flow (no position:absolute %)
+   Room = wall-area on top, then desk, then floor
+══════════════════════════════ */
+.room{max-width:1200px;margin:0 auto;padding:14px 14px 34px;}
+
+.study-room-wrap{
+  border-radius:22px;
+  border:2px solid var(--desk-leg);
+  overflow:hidden;
+  box-shadow:var(--shadow);
+  background:#c8e6c9; /* wall colour, filled by children */
+}
+
+/* ── WALL area ── */
+.room-wall{
+  background:linear-gradient(180deg,#C8E6C9,#DCEDC8);
+  padding:12px 18px 0 18px;
+  position:relative;
+  min-height:54px;
+}
+.wall-decos{display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;user-select:none;font-size:1.6rem;}
+.wall-center{display:flex;gap:10px;align-items:center;font-size:1.1rem;}
+
+/* ── DESK STRUCTURE ── */
+.desk-wrap{background:transparent;}
+
+/* buddy columns sit directly on top of the plank — NO gap */
+.desk-top-area{
+  margin:0 26px;
+  display:flex;
+  justify-content:center;
+  align-items:flex-end; /* bottoms of all cols align → sit on plank */
+  gap:6px;
+  /* wall-green background so the area above the plank looks like wall */
+  background:linear-gradient(180deg,#C8E6C9,#DCEDC8);
+  padding:16px 0 0 0;  /* top padding = breathing room above cards */
+}
+
+/* single column: [desk items] [buddy card] [chair back] stacked vertically,
+   all aligned so chair-back bottom = plank top */
+.buddy-col{
+  flex:1;
+  max-width:128px;
+  min-width:66px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  /* no margin-bottom — we want the col bottom to sit flush on plank */
+}
+
+/* items row — above the buddy card, ON the desk surface */
+.desk-items{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:2px;
+  font-size:1.1rem;
+  min-height:26px;
+  padding-bottom:3px;
+  background:transparent;
+}
+.desk-items span{
+  display:inline-block;
+  animation:item-float 3s ease-in-out infinite;
+  line-height:1;
+}
+.desk-items span:nth-child(2){animation-delay:.5s;}
+.desk-items span:nth-child(3){animation-delay:1s;}
+@keyframes item-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+/* The wide desk top plank — comes AFTER .desk-top-area in DOM so renders on top */
+.desk-plank{
+  background:linear-gradient(180deg,#E8A840 0%,#C47A20 55%,#9A5A0A 100%);
+  height:26px;
+  margin:0 20px;
+  border-radius:4px 4px 0 0;
+  box-shadow:0 4px 0 #7A4810,0 6px 0 #5A3208;
+  position:relative;
+  z-index:10; /* sits ON TOP of the cards bottoms */
+}
+
+/* ── BUDDY WIDGET ── */
+.b-widget{
+  width:90%;
+  max-width:114px;
+  background:rgba(255,255,255,.92);
+  border-radius:13px 13px 0 0;  /* flat bottom — merges with plank */
+  padding:7px 5px 8px;
+  text-align:center;
+  border:2px solid transparent;
+  border-bottom:none;           /* no bottom border — touches plank */
+  box-shadow:0 -2px 8px rgba(0,0,0,.08);
+  transition:all .2s;
+  cursor:default;
+}
+.b-widget.studying{border-color:var(--green);box-shadow:0 4px 14px rgba(76,175,80,.3);}
+.b-widget.resting{border-color:var(--pink);opacity:.82;}
+.b-widget.done{border-color:#B0BEC5;opacity:.5;}
+
+.b-emoji{font-size:clamp(1.5rem,2.5vw,2rem);line-height:1;display:block;}
+.b-widget.studying .b-emoji{animation:study-bob 2.4s ease-in-out infinite;}
+.b-widget.resting  .b-emoji{animation:nod 3s ease-in-out infinite;}
+@keyframes study-bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
+@keyframes nod{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+
+.b-hp{font-size:.78rem;min-height:12px;line-height:1;}
+.b-name{font-size:.56rem;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96%;}
+.b-badge{font-size:.46rem;font-weight:700;border-radius:50px;padding:1px 5px;margin:2px auto 0;display:inline-block;}
+.badge-studying{background:#E8F5E9;color:#2E7D32;}
+.badge-resting{background:#FCE4EC;color:#AD1457;}
+.badge-done{background:#ECEFF1;color:#546E7A;}
+.badge-waiting{background:#FFF8E1;color:#F57F17;}
+.b-timer{font-size:.62rem;font-weight:900;font-variant-numeric:tabular-nums;color:var(--green-dark);height:12px;margin-top:1px;}
+.b-widget.resting .b-timer{color:var(--pink);}
+.b-widget.done .b-timer{color:#90A4AE;}
+.b-settings{margin-top:4px;display:flex;flex-direction:column;gap:2px;}
+.b-settings input[type=number]{width:100%;border:1.5px solid #E0D5C5;border-radius:7px;padding:2px 3px;font-size:.53rem;font-family:'Nunito',sans-serif;font-weight:700;text-align:center;background:#FAF8F4;color:var(--text);outline:none;}
+.b-settings input:focus{border-color:var(--green);}
+.b-settings label{font-size:.48rem;color:var(--text-soft);font-weight:700;text-align:left;}
+.b-toggle{margin-top:3px;font-size:.54rem;font-weight:800;border:none;border-radius:50px;padding:3px 5px;cursor:pointer;width:100%;transition:all .14s;}
+.b-toggle.start-btn{background:var(--green-light);color:#2E7D32;}
+.b-toggle.stop-btn{background:#FFCDD2;color:#C62828;}
+.b-toggle:hover{filter:brightness(.93);transform:scale(1.04);}
+
+/* ── CHAIR back strip — below plank, NOT inside buddy-col ── */
+.chair-back-strip{
+  /* rendered separately below the plank */
+  width:60%;
+  height:20px;
+  background:linear-gradient(180deg,#8B6040,#6B4828);
+  border-radius:0 0 6px 6px;
+  box-shadow:0 3px 5px rgba(0,0,0,.18);
+}
+
+/* chairs row below plank */
+.chairs-row{
+  margin:0 26px;
+  display:flex;
+  justify-content:center;
+  gap:6px;
+  background:var(--floor);
+  padding-top:3px;
+}
+.chair-slot{
+  flex:1;
+  max-width:128px;
+  min-width:66px;
+  display:flex;
+  justify-content:center;
+}
+
+/* ── FLOOR / legs ── */
+.desk-floor{
+  background:linear-gradient(180deg,var(--floor),#A87030);
+  margin:0 20px;
+  height:60px;
+  position:relative;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  padding-top:2px;
+}
+.desk-leg-el{
+  width:16px;
+  height:54px;
+  background:linear-gradient(180deg,#9A6220,#6A3E10);
+  border-radius:0 0 4px 4px;
+}
+
+/* empty state */
+.room-empty{
+  text-align:center;color:var(--text-soft);font-size:.85rem;
+  padding:40px 20px;background:#C8E6C9;
+}
+
+/* stats */
+.stats-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 0 5px;}
+.stat-chip{background:var(--surface);border:1.5px solid #E5D8C8;border-radius:50px;padding:5px 13px;font-size:.75rem;font-weight:700;display:flex;align-items:center;gap:4px;}
+.stat-chip strong{color:var(--green-dark);}
+
+.log-section{margin-top:12px;background:var(--surface);border-radius:12px;border:1.5px solid #E5D8C8;overflow:hidden;}
+.log-header{padding:7px 13px;font-weight:800;font-size:.76rem;background:#F5EDE0;border-bottom:1px solid #E5D8C8;}
+.log-body{max-height:105px;overflow-y:auto;padding:6px 12px;}
+.log-entry{font-size:.67rem;padding:3px 0;border-bottom:1px dashed #EEE;color:var(--text-soft);display:flex;gap:7px;}
+.log-entry time{color:#BDBDBD;font-size:.61rem;font-variant-numeric:tabular-nums;}
+
+/* overlay */
+.notif-overlay{display:none;position:fixed;inset:0;background:rgba(20,15,10,.55);z-index:999;justify-content:center;align-items:center;backdrop-filter:blur(4px);}
+.notif-overlay.show{display:flex;}
+.notif-box{background:var(--surface);border-radius:20px;padding:20px 17px;max-width:380px;width:90%;box-shadow:0 18px 55px rgba(0,0,0,.26);animation:slideUp .22s ease;border:2px solid var(--green-light);}
+@keyframes slideUp{from{transform:translateY(28px) scale(.95);opacity:0}to{transform:none;opacity:1}}
+.notif-title{font-family:'Baloo 2',cursive;font-size:.98rem;font-weight:800;margin-bottom:4px;text-align:center;}
+.notif-subtitle{font-size:.7rem;color:var(--text-soft);text-align:center;margin-bottom:8px;font-style:italic;}
+.notif-empty{text-align:center;padding:13px;font-size:.84rem;color:var(--text-soft);}
+.notif-list{list-style:none;display:flex;flex-direction:column;gap:6px;}
+.notif-item{background:var(--bg);border-radius:10px;padding:8px 10px;display:flex;align-items:center;gap:8px;border:1.5px solid transparent;}
+.notif-item.ni-studying{border-color:var(--green);}
+.notif-item.ni-resting{border-color:var(--pink);}
+.ni-emoji{font-size:1.5rem;}
+.ni-info{flex:1;}
+.ni-name{font-weight:800;font-size:.78rem;}
+.ni-detail{font-size:.66rem;color:var(--text-soft);margin-top:1px;}
+.notif-close{margin-top:12px;width:100%;padding:8px;border:none;border-radius:50px;background:var(--green-dark);color:#fff;font-family:'Nunito',sans-serif;font-weight:800;font-size:.82rem;cursor:pointer;}
+.notif-close:hover{background:#43A047;}
+
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(80px);background:#333;color:#fff;padding:8px 18px;border-radius:50px;font-size:.76rem;font-weight:700;z-index:9999;transition:transform .3s,opacity .3s;opacity:0;white-space:nowrap;pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+
+@media(max-width:500px){
+  .b-emoji{font-size:1.2rem;}
+  .buddy-col{max-width:80px;min-width:56px;}
+  .b-widget{padding:5px 3px 4px;}
+  .desk-items{font-size:.85rem;}
+  .btn{padding:6px 10px;font-size:.72rem;}
+}
+</style>
+</head>
+<body>
+
+<header><h1>🌿 Study <span>Buddies</span> 🌿</h1></header>
+
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('pick')" id="tab-pick">🐾 Pick Buddies</button>
+  <button class="tab-btn" onclick="switchTab('study')" id="tab-study">📚 Study Room</button>
+</div>
+
+<!-- ══ PICK PAGE ══ -->
+<div class="page active" id="page-pick">
+<div class="pick-page">
+  <p class="section-title"><span class="step-badge">1</span><span>Choose your buddies</span></p>
+  <div class="pick-buddies-grid" id="pickGrid"></div>
+
+  <p class="section-title" id="step2Title" style="display:none"><span class="step-badge">2</span><span>Set up each buddy's desk &amp; time</span></p>
+  <div class="config-section">
+    <div class="config-empty" id="configEmpty">👆 Select buddies above — each one gets their own desk &amp; timer!</div>
+    <div class="config-grid" id="configGrid"></div>
+  </div>
+
+  <p class="section-title" id="step3Title" style="display:none"><span class="step-badge">3</span><span>Preview your study desk</span></p>
+  <div class="preview-scene" id="previewScene" style="display:none">
+    <div class="preview-buddies" id="previewBuddies"><span class="preview-empty">No one at the desk yet</span></div>
+  </div>
+
+  <div class="go-btn-wrap">
+    <button class="go-btn" onclick="goStudy()">Let's Study! 🚀</button>
+  </div>
+</div>
+</div>
+
+<!-- ══ STUDY ROOM ══ -->
+<div class="page" id="page-study">
+  <div class="controls-bar">
+    <div class="ctrl-group">
+      <label>⏱ Study</label>
+      <input type="number" id="defaultStudy" value="25" min="1" max="120">
+      <label style="color:var(--green-dark)">min</label>
+    </div>
+    <div class="ctrl-group">
+      <label>☕ Break</label>
+      <input type="number" id="defaultBreak" value="5" min="1" max="30">
+      <label style="color:var(--pink)">min</label>
+    </div>
+    <button class="btn btn-green" onclick="startAll()">▶ Start All</button>
+    <button class="btn btn-red" onclick="stopAll()">⏹ Stop All</button>
+    <button class="btn btn-ghost" onclick="resetAll()">🔄 Reset</button>
+    <button class="btn btn-notify" onclick="showStatusOverlay(false)">🔔 Status</button>
+  </div>
+
+  <div class="music-bar">
+    <div class="music-row">
+      <span class="music-label">🎵 Music:</span>
+      <div class="music-controls-row">
+        <button class="music-btn" onclick="ytPrev()">⏮</button>
+        <button class="music-btn" id="ytPlayBtn" onclick="ytToggle()">▶</button>
+        <button class="music-btn" onclick="ytNext()">⏭</button>
+      </div>
+      <div class="audio-dots paused" id="audioDots"><span></span><span></span><span></span></div>
+      <span class="now-playing" id="nowPlaying">No music yet</span>
+    </div>
+    <div class="yt-input-row">
+      <input class="yt-url-input" id="ytUrlInput" type="text" placeholder="Paste YouTube link here...">
+      <input class="yt-name-input" id="ytNameInput" type="text" placeholder="Name (e.g. Lo-fi)">
+      <button class="btn-sm btn-add" onclick="addYTTrack()">＋ Add</button>
+    </div>
+    <div class="playlist-row" id="playlistRow"></div>
+  </div>
+
+  <div class="room">
+    <div class="study-room-wrap" id="studyRoomWrap">
+      <!-- populated by JS -->
+      <div class="room-empty" id="roomEmpty">Go to "Pick Buddies" to bring your crew here! 🐾</div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-chip">📚 Studying: <strong id="statStudying">0</strong></div>
+      <div class="stat-chip">☕ Break: <strong id="statResting">0</strong></div>
+      <div class="stat-chip">✅ Done: <strong id="statDone">0</strong></div>
+      <div class="stat-chip">⏳ Total: <strong id="statTotal">0</strong> min</div>
+    </div>
+    <div class="log-section">
+      <div class="log-header">📋 Activity Log</div>
+      <div class="log-body" id="logBody"><div class="log-entry"><time>--:--</time><span>No activity yet...</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- OVERLAY -->
+<div class="notif-overlay" id="notifOverlay">
+  <div class="notif-box">
+    <div class="notif-title">🧑‍💻 Currently Active</div>
+    <div class="notif-subtitle" id="notifSubtitle"></div>
+    <ul class="notif-list" id="notifList"></ul>
+    <div class="notif-empty" id="notifEmpty" style="display:none">😴 No one studying right now!</div>
+    <button class="notif-close" onclick="closeOverlay()">Close 👌</button>
+  </div>
+</div>
+
+<!-- YouTube mini player — must be VISIBLE for browser to allow audio -->
+<div id="ytWrap">
+  <div id="ytPlayerDiv"></div>
+  <div class="yt-mini-bar">
+    🎵 <span id="ytMiniLabel" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">—</span>
+    <button class="yt-mini-close" onclick="ytClose()" title="Hide">✕</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════ DATA ═══════════════════ */
+const BUDDIES_DATA=[
+  {id:'chick',  name:'Chick',  emoji:'🐥',color:'#FFF9C4'},
+  {id:'cat',    name:'Kitty',  emoji:'🐱',color:'#FCE4EC'},
+  {id:'bear',   name:'Bear',   emoji:'🐻',color:'#EDE0CF'},
+  {id:'dog',    name:'Puppy',  emoji:'🐶',color:'#FFF3E0'},
+  {id:'bunny',  name:'Bunny',  emoji:'🐰',color:'#F3E5F5'},
+  {id:'frog',   name:'Froggy', emoji:'🐸',color:'#E8F5E9'},
+  {id:'panda',  name:'Panda',  emoji:'🐼',color:'#ECEFF1'},
+  {id:'fox',    name:'Foxy',   emoji:'🦊',color:'#FBE9E7'},
+  {id:'hamster',name:'Hammy',  emoji:'🐹',color:'#FFF8E1'},
+  {id:'penguin',name:'Pengu',  emoji:'🐧',color:'#E3F2FD'},
+];
+const DEVICES=[{v:'💻',l:'Laptop'},{v:'🖥️',l:'Desktop'},{v:'📱',l:'Phone'},{v:'📖',l:'Notebook'}];
+const DRINKS =[{v:'🍵',l:'Tea'},{v:'☕',l:'Coffee'},{v:'🥛',l:'Milk'},{v:'💧',l:'Water'},{v:'🧃',l:'Juice'}];
+const clockEmojis=['🕐','🕑','🕒','🕓','🕔','🕕','🕖','🕗','🕘','🕙','🕚','🕛'];
+
+function defaultCfg(){return{studyMins:25,breakMins:5,device:'',books:false,headphones:false,drink:''};}
+
+/* ═══════════════════ STATE ═══════════════════ */
+let selectedIds=new Set(), cfgMap={}, buddies=[];
+
+/* ═══════════════════ TABS ═══════════════════ */
+function switchTab(n){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+n).classList.add('active');
+  document.getElementById('page-'+n).classList.add('active');
+}
+
+/* ═══════════════════ PICK ═══════════════════ */
+function renderPickGrid(){
+  const g=document.getElementById('pickGrid'); g.innerHTML='';
+  BUDDIES_DATA.forEach(b=>{
+    const sel=selectedIds.has(b.id);
+    const c=document.createElement('div');
+    c.className='pick-buddy-card'+(sel?' selected':'');
+    c.innerHTML=`<span class="pick-emoji">${b.emoji}</span><div class="pick-name">${b.name}</div><div class="pick-check">${sel?'✅':''}</div>`;
+    c.onclick=()=>toggleBuddy(b.id);
+    g.appendChild(c);
+  });
+}
+function toggleBuddy(id){
+  if(selectedIds.has(id)){selectedIds.delete(id);delete cfgMap[id];}
+  else{selectedIds.add(id);cfgMap[id]=defaultCfg();}
+  renderPickGrid();renderConfigGrid();renderPreview();
+}
+
+/* ═══════════════════ CONFIG CARDS ═══════════════════ */
+function renderConfigGrid(){
+  const grid=document.getElementById('configGrid');
+  const empty=document.getElementById('configEmpty');
+  const t2=document.getElementById('step2Title');
+  const t3=document.getElementById('step3Title');
+  const sc=document.getElementById('previewScene');
+  const sel=BUDDIES_DATA.filter(b=>selectedIds.has(b.id));
+  if(!sel.length){empty.style.display='block';grid.innerHTML='';[t2,t3,sc].forEach(e=>e.style.display='none');return;}
+  empty.style.display='none';[t2,t3,sc].forEach(e=>e.style.display='');
+  grid.innerHTML='';
+  sel.forEach(b=>{
+    const c=document.createElement('div');c.className='cfg-card';c.id='cfg-'+b.id;c.style.background=b.color;
+    c.innerHTML=buildCfgCard(b,cfgMap[b.id]);grid.appendChild(c);
+  });
+}
+function buildCfgCard(b,cfg){
+  const devC=DEVICES.map(d=>`<div class="cfg-chip${cfg.device===d.v?' on':''}" onclick="setCfg('${b.id}','device','${d.v}')">${d.v}${d.l}</div>`).join('');
+  const drC=DRINKS.map(d=>`<div class="cfg-chip${cfg.drink===d.v?' on':''}" onclick="setCfg('${b.id}','drink','${d.v}')">${d.v}${d.l}</div>`).join('');
+  return`<div class="cfg-card-header"><span class="cfg-emoji">${b.emoji}</span><div><div class="cfg-name">${b.name}</div><div class="cfg-name-sub">Personal setup</div></div></div>
+  <hr class="cfg-divider">
+  <div class="cfg-time-row">
+    <div class="cfg-time-field"><div class="cfg-time-label">📚 Study</div>
+      <div class="cfg-time-wrap">⏱<input class="cfg-time-input" type="number" value="${cfg.studyMins}" min="1" max="240" onchange="setCfgTime('${b.id}','studyMins',this.value)"><span class="cfg-time-unit">min</span></div></div>
+    <div class="cfg-time-field"><div class="cfg-time-label">☕ Break</div>
+      <div class="cfg-time-wrap">🛋<input class="cfg-time-input" type="number" value="${cfg.breakMins}" min="1" max="60" onchange="setCfgTime('${b.id}','breakMins',this.value)"><span class="cfg-time-unit">min</span></div></div>
+  </div>
+  <hr class="cfg-divider">
+  <div class="cfg-desk-section">
+    <div class="cfg-desk-row"><div class="cfg-desk-label">💻 Device</div><div class="cfg-chips">${devC}</div></div>
+    <div class="cfg-desk-row"><div class="cfg-desk-label">📚 Books &amp; 🎧 Headphones</div>
+      <div class="cfg-chips">
+        <div class="cfg-chip${cfg.books?' on':''}" onclick="setCfg('${b.id}','books',null)">📚 Books</div>
+        <div class="cfg-chip${cfg.headphones?' on':''}" onclick="setCfg('${b.id}','headphones',null)">🎧 Headphones</div>
+      </div></div>
+    <div class="cfg-desk-row"><div class="cfg-desk-label">🥤 Drink</div><div class="cfg-chips">${drC}</div></div>
+  </div>`;
+}
+function setCfg(id,field,val){
+  const cfg=cfgMap[id];if(!cfg)return;
+  if(field==='device')cfg.device=(cfg.device===val)?'':val;
+  else if(field==='drink')cfg.drink=(cfg.drink===val)?'':val;
+  else if(field==='books')cfg.books=!cfg.books;
+  else if(field==='headphones')cfg.headphones=!cfg.headphones;
+  const el=document.getElementById('cfg-'+id);
+  const b=BUDDIES_DATA.find(x=>x.id===id);
+  if(el&&b)el.innerHTML=buildCfgCard(b,cfg);
+  renderPreview();
+}
+function setCfgTime(id,field,val){
+  const cfg=cfgMap[id];if(!cfg)return;
+  cfg[field]=Math.max(1,parseInt(val)||(field==='studyMins'?25:5));
+  renderPreview();
+}
+
+/* ═══════════════════ PREVIEW ═══════════════════ */
+function renderPreview(){
+  const c=document.getElementById('previewBuddies');
+  const sel=BUDDIES_DATA.filter(b=>selectedIds.has(b.id));
+  if(!sel.length){c.innerHTML='<span class="preview-empty">No one at the desk yet</span>';return;}
+  c.innerHTML='';
+  sel.forEach(b=>{
+    const cfg=cfgMap[b.id];
+    const accs=[cfg.device,cfg.books?'📚':'',cfg.headphones?'🎧':'',cfg.drink].filter(Boolean).join('');
+    const d=document.createElement('div');d.className='preview-buddy';
+    d.innerHTML=`<span class="preview-emoji">${b.emoji}</span><div class="preview-bname">${b.name}</div>
+      ${accs?`<div class="preview-accs">${accs}</div>`:''}
+      <div class="preview-time-badge">⏱${cfg.studyMins}m·☕${cfg.breakMins}m</div>`;
+    c.appendChild(d);
+  });
+}
+
+/* ═══════════════════ GO STUDY ═══════════════════ */
+function goStudy(){
+  if(!selectedIds.size){showToast('Pick at least one buddy first! 🐾');return;}
+  buddies.forEach(b=>{if(b.intervalId)clearInterval(b.intervalId);});
+  buddies=[...selectedIds].map(id=>{
+    const data=BUDDIES_DATA.find(d=>d.id===id);
+    const cfg=cfgMap[id]||defaultCfg();
+    return{...data,cfg,status:'waiting',studyMins:cfg.studyMins,breakMins:cfg.breakMins,elapsed:0,totalStudied:0,intervalId:null};
+  });
+  renderStudyRoom();
+  switchTab('study');
+  showToast(`Let's go! ${buddies.length} ${buddies.length===1?'buddy':'buddies'} ready 🚀`);
+}
+
+/* ═══════════════════ STUDY ROOM RENDER ═══════════════════ */
+function renderStudyRoom(){
+  const wrap=document.getElementById('studyRoomWrap');
+  const empty=document.getElementById('roomEmpty');
+
+  if(!buddies.length){
+    wrap.innerHTML='<div class="room-empty" id="roomEmpty">Go to "Pick Buddies" to bring your crew here! 🐾</div>';
+    updateStats();return;
+  }
+
+  /* build wall */
+  const clockEmoji=clockEmojis[new Date().getHours()%12];
+  let html=`
+  <div class="room-wall">
+    <div class="wall-decos">
+      <span>🪴</span>
+      <div class="wall-center"><span id="wallClock">${clockEmoji}</span><span>🖼️</span><span>⭐</span></div>
+      <span>🪔</span>
+    </div>
+  </div>
+  <div class="desk-wrap">
+    <div class="desk-top-area" id="deskTopArea">`;
+
+  buddies.forEach((b,i)=>{
+    const cfg=b.cfg||{};
+    /* items on desk */
+    const items=[cfg.device,cfg.books?'📚':'',cfg.drink].filter(Boolean);
+    const itemsHtml=items.map((em,j)=>`<span style="animation-delay:${j*0.4}s">${em}</span>`).join('');
+    const hp=cfg.headphones?'🎧':'';
+    const timerStr=b.status==='waiting'?'':b.status==='done'?'✅':formatTime(getPhaseDuration(b)-b.elapsed);
+    const label=getPhaseLabel(b);
+
+    html+=`
+    <div class="buddy-col" id="bcol-${b.id}">
+      <div class="desk-items" id="ditems-${b.id}">${itemsHtml}</div>
+      <div class="b-widget ${b.status}" id="bw-${b.id}" style="background:${b.color}">
+        <span class="b-emoji">${b.emoji}</span>
+        <div class="b-hp">${hp}</div>
+        <div class="b-name">${b.name}</div>
+        <span class="b-badge badge-${b.status}">${label}</span>
+        <div class="b-timer">${timerStr}</div>
+        <div class="b-settings">
+          <label>📚 Study</label>
+          <input type="number" value="${b.studyMins}" min="1" max="240"
+            onchange="setBuddyStudy(${i},this.value)" ${b.status!=='waiting'?'disabled':''}>
+          <label>☕ Break</label>
+          <input type="number" value="${b.breakMins}" min="1" max="60"
+            onchange="setBuddyBreak(${i},this.value)" ${b.status!=='waiting'?'disabled':''}>
+        </div>
+        <button class="b-toggle ${b.status==='waiting'||b.status==='done'?'start-btn':'stop-btn'}" onclick="toggleBuddyStudy(${i})">
+          ${b.status==='waiting'?'▶ Start':b.status==='done'?'🔄 Again':'⏹ Stop'}
+        </button>
+      </div>
+    </div>`;
+  });
+
+  /* chairs row — one slot per buddy, rendered after desk-top-area so desk-plank sits between */
+  const chairsHtml = buddies.map(()=>`<div class="chair-slot"><div class="chair-back-strip"></div></div>`).join('');
+
+  html+=`
+    </div><!-- desk-top-area -->
+    <div class="desk-plank"></div>
+    <div class="chairs-row">${chairsHtml}</div>
+    <div class="desk-floor">
+      <div class="desk-leg-el"></div>
+      <div class="desk-leg-el"></div>
+    </div>
+  </div><!-- desk-wrap -->`;
+
+  wrap.innerHTML=html;
+  updateStats();
+}
+
+function updateBuddyWidget(i){
+  const b=buddies[i];
+  const cfg=b.cfg||{};
+  const hp=cfg.headphones?'🎧':'';
+  const timerStr=b.status==='waiting'?'':b.status==='done'?'✅':formatTime(getPhaseDuration(b)-b.elapsed);
+  const label=getPhaseLabel(b);
+  const wEl=document.getElementById('bw-'+b.id);
+  if(!wEl)return;
+  wEl.className=`b-widget ${b.status}`;
+  wEl.innerHTML=`
+    <span class="b-emoji">${b.emoji}</span>
+    <div class="b-hp">${hp}</div>
+    <div class="b-name">${b.name}</div>
+    <span class="b-badge badge-${b.status}">${label}</span>
+    <div class="b-timer">${timerStr}</div>
+    <div class="b-settings">
+      <label>📚 Study</label>
+      <input type="number" value="${b.studyMins}" min="1" max="240"
+        onchange="setBuddyStudy(${i},this.value)" ${b.status!=='waiting'?'disabled':''}>
+      <label>☕ Break</label>
+      <input type="number" value="${b.breakMins}" min="1" max="60"
+        onchange="setBuddyBreak(${i},this.value)" ${b.status!=='waiting'?'disabled':''}>
+    </div>
+    <button class="b-toggle ${b.status==='waiting'||b.status==='done'?'start-btn':'stop-btn'}" onclick="toggleBuddyStudy(${i})">
+      ${b.status==='waiting'?'▶ Start':b.status==='done'?'🔄 Again':'⏹ Stop'}
+    </button>`;
+}
+
+/* helpers */
+function getPhaseLabel(b){return{waiting:'⏳ Waiting',studying:'📚 Studying',resting:'☕ Break',done:'✅ Done'}[b.status]||'⏳';}
+function getPhaseDuration(b){return(b.status==='resting'?b.breakMins:b.studyMins)*60;}
+function formatTime(s){if(s<0)s=0;return`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;}
+
+/* ═══════════════════ BUDDY CONTROLS ═══════════════════ */
+function toggleBuddyStudy(i){const b=buddies[i];if(b.status==='waiting'||b.status==='done')startBuddy(i);else stopBuddy(i);}
+
+function startBuddy(i){
+  const b=buddies[i];
+  if(b.intervalId)clearInterval(b.intervalId);
+  b.status='studying';b.elapsed=0;
+  b.intervalId=setInterval(()=>tickBuddy(i),1000);
+  addLog(`${b.emoji} ${b.name} started (${b.studyMins}min / ${b.breakMins}min break)`);
+  sendBrowserNotif(`${b.emoji} ${b.name} started!`,`Study: ${b.studyMins}min`);
+  updateBuddyWidget(i);updateStats();
+}
+function stopBuddy(i){
+  const b=buddies[i];
+  if(b.intervalId)clearInterval(b.intervalId);b.intervalId=null;
+  addLog(`${b.emoji} ${b.name} stopped. Total: ${Math.round(b.totalStudied/60)}min`);
+  b.status='done';b.elapsed=0;
+  updateBuddyWidget(i);updateStats();
+}
+function tickBuddy(i){
+  const b=buddies[i];b.elapsed++;
+  if(b.status==='studying')b.totalStudied++;
+  const dur=getPhaseDuration(b);
+  if(b.elapsed>=dur){
+    b.elapsed=0;
+    if(b.status==='studying'){
+      b.status='resting';
+      addLog(`${b.emoji} ${b.name} on break (${b.breakMins}min) 🎉`);
+      sendBrowserNotif(`${b.emoji} ${b.name} break!`,`${b.breakMins}min`);
+    } else {
+      b.status='studying';
+      addLog(`${b.emoji} ${b.name} back to studying 📚`);
+      sendBrowserNotif(`${b.emoji} ${b.name} studying again!`,`Keep going 💪`);
+    }
+  }
+  /* fast update — only timer & badge */
+  const wEl=document.getElementById('bw-'+b.id);
+  if(wEl){
+    const timer=wEl.querySelector('.b-timer');
+    const badge=wEl.querySelector('.b-badge');
+    if(timer)timer.textContent=formatTime(getPhaseDuration(b)-b.elapsed);
+    if(badge){badge.textContent=getPhaseLabel(b);badge.className=`b-badge badge-${b.status}`;}
+    wEl.className=`b-widget ${b.status}`;
+  }
+  updateStats();
+}
+function setBuddyStudy(i,v){buddies[i].studyMins=Math.max(1,parseInt(v)||25);}
+function setBuddyBreak(i,v){buddies[i].breakMins=Math.max(1,parseInt(v)||5);}
+
+function startAll(){
+  if(!buddies.length){showToast('Pick buddies first! 🐾');switchTab('pick');return;}
+  const def=parseInt(document.getElementById('defaultStudy').value)||25;
+  const brk=parseInt(document.getElementById('defaultBreak').value)||5;
+  buddies.forEach((b,i)=>{if(b.status==='waiting'){b.studyMins=def;b.breakMins=brk;startBuddy(i);}});
+  showToast('▶ Everyone studying! 📚');
+}
+function stopAll(){
+  buddies.forEach((_,i)=>{const s=buddies[i].status;if(s==='studying'||s==='resting')stopBuddy(i);});
+  showToast('⏹ All stopped');
+}
+function resetAll(){
+  buddies.forEach((b,i)=>{
+    if(b.intervalId)clearInterval(b.intervalId);
+    const cfg=b.cfg||defaultCfg();
+    buddies[i]={...b,status:'waiting',studyMins:cfg.studyMins,breakMins:cfg.breakMins,elapsed:0,totalStudied:0,intervalId:null};
+  });
+  document.getElementById('logBody').innerHTML='<div class="log-entry"><time>--:--</time><span>Reset! New session 🌟</span></div>';
+  showToast('🔄 Reset!');renderStudyRoom();
+}
+function updateStats(){
+  document.getElementById('statStudying').textContent=buddies.filter(b=>b.status==='studying').length;
+  document.getElementById('statResting').textContent=buddies.filter(b=>b.status==='resting').length;
+  document.getElementById('statDone').textContent=buddies.filter(b=>b.status==='done').length;
+  document.getElementById('statTotal').textContent=Math.round(buddies.reduce((a,b)=>a+b.totalStudied,0)/60);
+}
+function addLog(msg){
+  const body=document.getElementById('logBody');
+  const e=document.createElement('div');e.className='log-entry';
+  const n=new Date();
+  const t=`${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}:${String(n.getSeconds()).padStart(2,'0')}`;
+  e.innerHTML=`<time>${t}</time><span>${msg}</span>`;body.prepend(e);
+  while(body.children.length>30)body.removeChild(body.lastChild);
+}
+
+/* ═══════════════════ STATUS OVERLAY ═══════════════════ */
+function showStatusOverlay(fromVis){
+  const active=buddies.filter(b=>b.status==='studying'||b.status==='resting');
+  const list=document.getElementById('notifList');
+  const empty=document.getElementById('notifEmpty');
+  const sub=document.getElementById('notifSubtitle');
+  list.innerHTML='';
+  if(!active.length){
+    list.style.display='none';empty.style.display='block';
+    sub.textContent=fromVis?'You just came back...':'';
+  } else {
+    list.style.display='flex';empty.style.display='none';
+    sub.textContent=`${active.length} ${active.length===1?'buddy':'buddies'} active 🔥`;
+    active.forEach(b=>{
+      const li=document.createElement('li');li.className=`notif-item ni-${b.status}`;
+      const d=b.status==='studying'
+        ?`📚 Studying — ${formatTime(b.studyMins*60-b.elapsed)} left`
+        :`☕ Break — ${formatTime(b.breakMins*60-b.elapsed)} left`;
+      li.innerHTML=`<div class="ni-emoji">${b.emoji}</div><div class="ni-info"><div class="ni-name">${b.name}</div><div class="ni-detail">${d}</div></div>`;
+      list.appendChild(li);
+    });
+  }
+  document.getElementById('notifOverlay').classList.add('show');
+}
+function closeOverlay(){document.getElementById('notifOverlay').classList.remove('show');}
+document.getElementById('notifOverlay').addEventListener('click',function(e){if(e.target===this)closeOverlay();});
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden){
+    const active=buddies.filter(b=>b.status==='studying'||b.status==='resting');
+    if(active.length>0)setTimeout(()=>showStatusOverlay(true),400);
+  }
+});
+
+/* ═══════════════════ NOTIFICATIONS ═══════════════════ */
+let notifPerm=false;
+async function requestNotifPermission(){
+  if(!('Notification'in window))return;
+  const p=await Notification.requestPermission();
+  notifPerm=p==='granted';
+  if(notifPerm)showToast('🔔 Notifications enabled!');
+}
+function sendBrowserNotif(title,body){
+  if(!notifPerm||document.hasFocus())return;
+  try{new Notification(title,{body,icon:'📚'});}catch(e){}
+}
+document.addEventListener('click',()=>{
+  if(!notifPerm&&'Notification'in window&&Notification.permission==='default')requestNotifPermission();
+},{once:true});
+
+/* ═══════════════════ YOUTUBE — FIX ═══════════════════
+   Root cause of "no audio":
+   1. Chrome autoplay policy: audio blocked unless user interacted.
+   2. The iframe must be a real visible element (>=1px not enough).
+   
+   Solution: Use the YouTube IFrame API with a real 220×124 visible
+   player. We call playVideo() only after the user clicks the ▶ button
+   (=user interaction), which satisfies the autoplay policy.
+═══════════════════════════════════════════════════════ */
+let playlist=JSON.parse(localStorage.getItem('sb_playlist')||'[]');
+if(!playlist.length)playlist=[
+  {name:'Lo-fi Chill ☕',url:'https://www.youtube.com/watch?v=jfKfPfyJRdk'},
+  {name:'Study Jazz 🎷', url:'https://www.youtube.com/watch?v=boNAkzJpDpM'},
+  {name:'Forest Rain 🌲',url:'https://www.youtube.com/watch?v=q76bMs-NwRk'},
+];
+
+let ytIdx=-1, ytPlayer=null, ytReady=false, ytPlaying=false, ytPendingIdx=-1;
+
+function savePlaylist(){localStorage.setItem('sb_playlist',JSON.stringify(playlist));}
+
+function extractYTId(url){
+  url=(url||'').trim();
+  const pats=[/youtu\.be\/([a-zA-Z0-9_-]{11})/,/[?&]v=([a-zA-Z0-9_-]{11})/,/\/embed\/([a-zA-Z0-9_-]{11})/,/\/shorts\/([a-zA-Z0-9_-]{11})/,/^([a-zA-Z0-9_-]{11})$/];
+  for(const p of pats){const m=url.match(p);if(m)return m[1];}
+  return null;
+}
+
+/* Load YT IFrame API once */
+function loadYTAPI(){
+  if(window.YT&&window.YT.Player)return;
+  const s=document.createElement('script');
+  s.src='https://www.youtube.com/iframe_api';
+  document.head.appendChild(s);
+}
+
+window.onYouTubeIframeAPIReady=function(){
+  ytReady=true;
+  document.getElementById('ytPlayerDiv').innerHTML='<div id="ytIframe"></div>';
+  ytPlayer=new YT.Player('ytIframe',{
+    width:'220',height:'124',
+    playerVars:{controls:1,modestbranding:1,rel:0},
+    events:{
+      onReady:()=>{
+        if(ytPendingIdx>=0){_ytLoad(ytPendingIdx);ytPendingIdx=-1;}
+      },
+      onStateChange:e=>{
+        if(e.data===YT.PlayerState.PLAYING){ytPlaying=true;updateMusicUI();}
+        else if(e.data===YT.PlayerState.PAUSED||e.data===YT.PlayerState.ENDED){
+          ytPlaying=false;updateMusicUI();
+          if(e.data===YT.PlayerState.ENDED)ytNext();
+        }
+      },
+      onError:e=>{
+        ytPlaying=false;updateMusicUI();
+        const errMsgs={
+          2:'⚠️ Invalid video ID',
+          5:'⚠️ HTML5 player error',
+          100:'⚠️ Video not found or private',
+          101:'⚠️ This video cannot be embedded (owner restriction)',
+          150:'⚠️ This video cannot be embedded (owner restriction)',
+          153:'⚠️ This video cannot be embedded — try a different link (e.g. a lo-fi stream or playlist)',
+        };
+        const msg=errMsgs[e.data]||`⚠️ YouTube error ${e.data}`;
+        showToast(msg);
+        document.getElementById('nowPlaying').textContent='⚠️ Cannot play';
+        /* auto-skip to next track after 2s */
+        setTimeout(()=>{ if(playlist.length>1)ytNext(); },2000);
+      }
+    }
+  });
+};
+
+function _ytLoad(idx){
+  if(!playlist.length)return;
+  idx=((idx%playlist.length)+playlist.length)%playlist.length;
+  ytIdx=idx;
+  const vid=extractYTId(playlist[idx].url);
+  if(!vid){showToast('⚠️ Invalid link: '+playlist[idx].name);return;}
+  ytPlayer.loadVideoById(vid);
+  /* loadVideoById auto-plays — which is allowed because user just clicked */
+  document.getElementById('ytMiniLabel').textContent=playlist[idx].name;
+  document.getElementById('nowPlaying').textContent=playlist[idx].name;
+  document.getElementById('ytWrap').classList.add('on');
+  renderPlaylist();
+}
+
+function ytPlayTrack(idx){
+  if(!playlist.length){showToast('Add a YouTube link first!');return;}
+  if(!ytReady){
+    ytPendingIdx=idx;
+    loadYTAPI();
+    showToast('Loading player...');
+    return;
+  }
+  _ytLoad(idx);
+}
+
+function ytToggle(){
+  if(!playlist.length){showToast('Add a YouTube link first!');return;}
+  if(!ytReady||!ytPlayer){
+    /* first play — need user interaction here */
+    ytPlayTrack(ytIdx>=0?ytIdx:0);
+    return;
+  }
+  if(ytPlaying)ytPlayer.pauseVideo();
+  else ytPlayer.playVideo();
+}
+function ytNext(){ytPlayTrack(ytIdx+1);}
+function ytPrev(){ytPlayTrack(ytIdx-1);}
+function ytClose(){
+  document.getElementById('ytWrap').classList.remove('on');
+  if(ytPlayer&&ytPlaying)ytPlayer.pauseVideo();
+}
+
+function updateMusicUI(){
+  document.getElementById('ytPlayBtn').textContent=ytPlaying?'⏸':'▶';
+  document.getElementById('audioDots').classList.toggle('paused',!ytPlaying);
+}
+
+function addYTTrack(){
+  const url=document.getElementById('ytUrlInput').value.trim();
+  const name=document.getElementById('ytNameInput').value.trim()||('Track '+(playlist.length+1));
+  if(!url){showToast('Paste a YouTube link first!');return;}
+  const vid=extractYTId(url);
+  if(!vid){showToast('⚠️ Link not recognized — use a youtube.com/watch?v= link');return;}
+  playlist.push({name,url});savePlaylist();
+  document.getElementById('ytUrlInput').value='';
+  document.getElementById('ytNameInput').value='';
+  renderPlaylist();
+  showToast('✅ Added! Note: some videos block embedding — use lo-fi streams for best results 🎵');
+}
+function removeTrack(idx){
+  playlist.splice(idx,1);
+  if(ytIdx>=playlist.length)ytIdx=playlist.length-1;
+  savePlaylist();renderPlaylist();
+}
+function renderPlaylist(){
+  const row=document.getElementById('playlistRow');
+  if(!playlist.length){row.innerHTML='<span style="font-size:.7rem;color:#bbb;font-style:italic">No tracks yet</span>';return;}
+  row.innerHTML='';
+  playlist.forEach((t,i)=>{
+    const chip=document.createElement('div');
+    chip.className='pl-chip'+(i===ytIdx?' active':'');
+    chip.innerHTML=`<span class="pl-chip-name" onclick="ytPlayTrack(${i})" title="${t.name}">▷ ${t.name}</span>
+      <button class="pl-chip-del" onclick="event.stopPropagation();removeTrack(${i})">✕</button>`;
+    row.appendChild(chip);
+  });
+}
+
+/* clock */
+function updateClock(){
+  const el=document.getElementById('wallClock');
+  if(el)el.textContent=clockEmojis[new Date().getHours()%12];
+}
+setInterval(updateClock,60000);
+
+/* toast */
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeOverlay();
+  if(e.key==='s'&&e.ctrlKey){e.preventDefault();showStatusOverlay(false);}
+});
+
+/* init */
+renderPickGrid();
+renderPlaylist();
+renderStudyRoom();
+loadYTAPI(); /* preload API so first click is instant */
+showToast('👋 Pick your buddies and set up their desks!');
+</script>
+</body>
+</html>
