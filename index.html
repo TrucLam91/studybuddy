@@ -723,57 +723,110 @@ function updateBuddyWidget(i){
 
 /* helpers */
 function getPhaseLabel(b){return{waiting:'⏳ Waiting',studying:'📚 Studying',resting:'☕ Break',done:'✅ Done'}[b.status]||'⏳';}
-function getPhaseDuration(b){return(b.status==='resting'?b.breakMins:b.studyMins)*60;}
+function getPhaseSecs(b){return(b.status==='resting'?b.breakMins:b.studyMins)*60;}
 function formatTime(s){if(s<0)s=0;return`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;}
 
-/* ═══════════════════ BUDDY CONTROLS ═══════════════════ */
+/* ═══════════════════ BUDDY CONTROLS ═══════════════════
+   KEY FIX: use wall-clock timestamps, NOT tick counting.
+   b.phaseStart  = Date.now() when current phase began
+   b.elapsed     = seconds elapsed IN current phase (computed from timestamps)
+   b.totalStudied = total study seconds (accumulated each time a study phase ends)
+   b.studiedInPhase = seconds studied in the current phase so far (for running total)
+   
+   setInterval fires every 500ms as a UI refresh only.
+   The actual elapsed time is always Date.now() - b.phaseStart.
+   This means the timer NEVER pauses when the tab is hidden.
+══════════════════════════════════════════════════════ */
 function toggleBuddyStudy(i){const b=buddies[i];if(b.status==='waiting'||b.status==='done')startBuddy(i);else stopBuddy(i);}
 
 function startBuddy(i){
   const b=buddies[i];
   if(b.intervalId)clearInterval(b.intervalId);
-  b.status='studying';b.elapsed=0;
-  b.intervalId=setInterval(()=>tickBuddy(i),1000);
-  addLog(`${b.emoji} ${b.name} started (${b.studyMins}min / ${b.breakMins}min break)`);
+  b.status='studying';
+  b.phaseStart=Date.now();   // wall-clock start of this phase
+  b.elapsed=0;
+  b.studiedInPhase=0;
+  b.intervalId=setInterval(()=>tickBuddy(i),500); // 500ms for smooth display
+  addLog(`${b.emoji} ${b.name} started (${b.studyMins}min study / ${b.breakMins}min break)`);
   sendBrowserNotif(`${b.emoji} ${b.name} started!`,`Study: ${b.studyMins}min`);
   updateBuddyWidget(i);updateStats();
 }
+
 function stopBuddy(i){
   const b=buddies[i];
-  if(b.intervalId)clearInterval(b.intervalId);b.intervalId=null;
-  addLog(`${b.emoji} ${b.name} stopped. Total: ${Math.round(b.totalStudied/60)}min`);
-  b.status='done';b.elapsed=0;
+  if(b.intervalId)clearInterval(b.intervalId);
+  b.intervalId=null;
+  // flush any remaining study time from current phase
+  if(b.status==='studying'&&b.phaseStart){
+    b.totalStudied+=Math.floor((Date.now()-b.phaseStart)/1000);
+  }
+  const mins=Math.round(b.totalStudied/60);
+  addLog(`${b.emoji} ${b.name} stopped. Total studied: ${mins}min`);
+  b.status='done';b.elapsed=0;b.phaseStart=null;
   updateBuddyWidget(i);updateStats();
 }
+
 function tickBuddy(i){
-  const b=buddies[i];b.elapsed++;
-  if(b.status==='studying')b.totalStudied++;
-  const dur=getPhaseDuration(b);
+  const b=buddies[i];
+  if(!b.phaseStart)return;
+
+  // Compute elapsed seconds in current phase from real wall clock
+  const elapsedMs=Date.now()-b.phaseStart;
+  b.elapsed=Math.floor(elapsedMs/1000);
+
+  const dur=getPhaseSecs(b);
+
+  // Phase complete?
   if(b.elapsed>=dur){
-    b.elapsed=0;
+    // Accumulate studied time when a study phase ends
+    if(b.status==='studying'){
+      b.totalStudied+=b.studyMins*60; // full phase completed
+    }
+    // Switch phase
     if(b.status==='studying'){
       b.status='resting';
+      b.phaseStart=Date.now();
+      b.elapsed=0;
       addLog(`${b.emoji} ${b.name} on break (${b.breakMins}min) 🎉`);
-      sendBrowserNotif(`${b.emoji} ${b.name} break!`,`${b.breakMins}min`);
+      sendBrowserNotif(`${b.emoji} ${b.name} break time!`,`Rest for ${b.breakMins}min`);
     } else {
       b.status='studying';
+      b.phaseStart=Date.now();
+      b.elapsed=0;
       addLog(`${b.emoji} ${b.name} back to studying 📚`);
       sendBrowserNotif(`${b.emoji} ${b.name} studying again!`,`Keep going 💪`);
     }
   }
-  /* fast update — only timer & badge */
+
+  // Update DOM — only timer, badge, class (fast, no full re-render)
   const wEl=document.getElementById('bw-'+b.id);
   if(wEl){
+    const remaining=Math.max(0,getPhaseSecs(b)-b.elapsed);
     const timer=wEl.querySelector('.b-timer');
     const badge=wEl.querySelector('.b-badge');
-    if(timer)timer.textContent=formatTime(getPhaseDuration(b)-b.elapsed);
+    if(timer)timer.textContent=formatTime(remaining);
     if(badge){badge.textContent=getPhaseLabel(b);badge.className=`b-badge badge-${b.status}`;}
     wEl.className=`b-widget ${b.status}`;
   }
   updateStats();
 }
+
 function setBuddyStudy(i,v){buddies[i].studyMins=Math.max(1,parseInt(v)||25);}
 function setBuddyBreak(i,v){buddies[i].breakMins=Math.max(1,parseInt(v)||5);}
+
+// When tab becomes visible again, immediately recalculate all timers
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden){
+    buddies.forEach((b,i)=>{
+      if((b.status==='studying'||b.status==='resting')&&b.phaseStart){
+        tickBuddy(i); // force immediate recalculation
+      }
+    });
+    // Show status overlay if anyone is active
+    const active=buddies.filter(b=>b.status==='studying'||b.status==='resting');
+    if(active.length>0)setTimeout(()=>showStatusOverlay(true),400);
+  }
+});
 
 function startAll(){
   if(!buddies.length){showToast('Pick buddies first! 🐾');switchTab('pick');return;}
@@ -799,7 +852,13 @@ function updateStats(){
   document.getElementById('statStudying').textContent=buddies.filter(b=>b.status==='studying').length;
   document.getElementById('statResting').textContent=buddies.filter(b=>b.status==='resting').length;
   document.getElementById('statDone').textContent=buddies.filter(b=>b.status==='done').length;
-  document.getElementById('statTotal').textContent=Math.round(buddies.reduce((a,b)=>a+b.totalStudied,0)/60);
+  // total = accumulated + current in-progress study phase
+  const total=buddies.reduce((acc,b)=>{
+    let t=b.totalStudied||0;
+    if(b.status==='studying'&&b.phaseStart) t+=Math.floor((Date.now()-b.phaseStart)/1000);
+    return acc+t;
+  },0);
+  document.getElementById('statTotal').textContent=Math.round(total/60);
 }
 function addLog(msg){
   const body=document.getElementById('logBody');
@@ -825,9 +884,13 @@ function showStatusOverlay(fromVis){
     sub.textContent=`${active.length} ${active.length===1?'buddy':'buddies'} active 🔥`;
     active.forEach(b=>{
       const li=document.createElement('li');li.className=`notif-item ni-${b.status}`;
+      // compute real remaining time from wall clock
+      const elapsed=b.phaseStart?Math.floor((Date.now()-b.phaseStart)/1000):b.elapsed;
+      const phaseSecs=(b.status==='studying'?b.studyMins:b.breakMins)*60;
+      const remaining=Math.max(0,phaseSecs-elapsed);
       const d=b.status==='studying'
-        ?`📚 Studying — ${formatTime(b.studyMins*60-b.elapsed)} left`
-        :`☕ Break — ${formatTime(b.breakMins*60-b.elapsed)} left`;
+        ?`📚 Studying — ${formatTime(remaining)} left`
+        :`☕ Break — ${formatTime(remaining)} left`;
       li.innerHTML=`<div class="ni-emoji">${b.emoji}</div><div class="ni-info"><div class="ni-name">${b.name}</div><div class="ni-detail">${d}</div></div>`;
       list.appendChild(li);
     });
@@ -836,12 +899,6 @@ function showStatusOverlay(fromVis){
 }
 function closeOverlay(){document.getElementById('notifOverlay').classList.remove('show');}
 document.getElementById('notifOverlay').addEventListener('click',function(e){if(e.target===this)closeOverlay();});
-document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden){
-    const active=buddies.filter(b=>b.status==='studying'||b.status==='resting');
-    if(active.length>0)setTimeout(()=>showStatusOverlay(true),400);
-  }
-});
 
 /* ═══════════════════ NOTIFICATIONS ═══════════════════ */
 let notifPerm=false;
